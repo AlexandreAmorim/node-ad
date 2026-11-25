@@ -99,19 +99,17 @@ export default class GatewaySipolPerson {
 	}
 
 	async handleImage(data: any) {
-		const {
-			prejudicadoId
-		} = data[0];
+		const prejudicadoId = Array.isArray(data) ? data[0]?.prejudicadoId : data?.prejudicadoId;
+		if (!prejudicadoId) return null;
 
 		try {
 			const uri = `/restricoes-liberdade/fotos`;
 			const params = {prejudicadoId: prejudicadoId}
-			const { data } = await this.api.get(uri,{ params, headers: {
+			const { data: imageData } = await this.api.get(uri,{ params, headers: {
 				'content-type': 'image/jpeg'
 			}, responseType: 'arraybuffer'});
 
-			const buffer = Buffer.from(data);
-			return buffer;
+			return Buffer.from(imageData).toString('base64');
 		} catch(err) {
 			console.log(err)
 			return null;
@@ -120,7 +118,16 @@ export default class GatewaySipolPerson {
 
 	async getPersonSipol(payload: any) {
     try {
-      await this.auth();
+      const autenticado = await this.auth();
+      if (!autenticado) {
+        const motivo = await this.getError();
+        if (motivo === 'StatusOff') {
+          throw new Error('SIPOL está desabilitada nas configurações.');
+        }
+        throw new Error(
+          'SIPOL não está disponível no momento. Aguarde para prosseguir com a consulta.',
+        );
+      }
 
       const {
         document, document_secondary, name, mather, birthday,

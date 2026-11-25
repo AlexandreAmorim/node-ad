@@ -195,7 +195,21 @@ async function seedCmdb(): Promise<void> {
   }
 }
 
+async function seedSettings(): Promise<void> {
+  const existente = await prisma.setting.findFirst({ select: { id: true } });
+  if (existente) {
+    console.log(`settings id=${existente.id} já existe`);
+    return;
+  }
+  const criado = await prisma.setting.create({
+    data: { sipol_status: true, segov_status: true },
+    select: { id: true },
+  });
+  console.log(`settings id=${criado.id} ok`);
+}
+
 async function main(): Promise<void> {
+  await seedSettings();
   await seedSecoes();
   await seedCategorias();
   await seedCmdb();

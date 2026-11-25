@@ -5,6 +5,15 @@ interface GatewaySipolConfig {
 	researcher: string;
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export default class GatewayDetran {
   private _reply: any;
 	private _cnpj: string;
@@ -32,6 +41,11 @@ export default class GatewayDetran {
         document_secondary, name, birthday, mather, father, document,
       } = payload;
 
+      const cnpj = escapeXml(this._cnpj);
+      const key = escapeXml(this._key);
+      const profile = escapeXml(this._profile);
+      const researcher = escapeXml(this._researcher);
+
       let xml;
 
       if (birthday) {
@@ -41,15 +55,15 @@ export default class GatewayDetran {
                 xmlns:soap12="http://www.w3.org/2003/05/soap-envelope">
                 <soap12:Body>
                     <consultarNome xmlns="http://www.detran.rj.gov.br">
-                    <CNPJ>${this._cnpj}</CNPJ>
-                    <chave>${this._key}</chave>
-                    <perfil>${this._profile}</perfil>
+                    <CNPJ>${cnpj}</CNPJ>
+                    <chave>${key}</chave>
+                    <perfil>${profile}</perfil>
                     <IDCidadao>${IDCidadao}</IDCidadao>
-                    <nomeCidadao>${name}</nomeCidadao>
-                    <nomePai>${father || ''}</nomePai>
-                    <nomeMae>${mather}</nomeMae>
-                    <dtNascimento>${birthday}</dtNascimento>
-                    <IDPesquisador>${this._researcher}</IDPesquisador>
+                    <nomeCidadao>${escapeXml(String(name ?? ''))}</nomeCidadao>
+                    <nomePai>${escapeXml(String(father || ''))}</nomePai>
+                    <nomeMae>${escapeXml(String(mather ?? ''))}</nomeMae>
+                    <dtNascimento>${escapeXml(String(birthday))}</dtNascimento>
+                    <IDPesquisador>${researcher}</IDPesquisador>
                     </consultarNome>
                 </soap12:Body>
             </soap12:Envelope>`;
@@ -62,12 +76,12 @@ export default class GatewayDetran {
                     xmlns:soap12="http://www.w3.org/2003/05/soap-envelope">
                     <soap12:Body>
                         <consultarRG xmlns="http://www.detran.rj.gov.br">
-                        <CNPJ>${this._cnpj}</CNPJ>
-                        <chave>${this._key}</chave>
-                        <perfil>${this._profile}</perfil>
+                        <CNPJ>${cnpj}</CNPJ>
+                        <chave>${key}</chave>
+                        <perfil>${profile}</perfil>
                         <IDCidadao>${IDCidadao}</IDCidadao>
-                        <RG>${document_secondary}</RG>
-                        <IDPesquisador>${this._researcher}</IDPesquisador>
+                        <RG>${escapeXml(String(document_secondary))}</RG>
+                        <IDPesquisador>${researcher}</IDPesquisador>
                         </consultarRG>
                     </soap12:Body>
                 </soap12:Envelope>`;
@@ -79,12 +93,12 @@ export default class GatewayDetran {
                     xmlns:soap12="http://www.w3.org/2003/05/soap-envelope">
                     <soap12:Body>
                         <consultarCPF xmlns="http://www.detran.rj.gov.br">
-                        <CNPJ>${this._cnpj}</CNPJ>
-                        <chave>${this._key}</chave>
-                        <perfil>${this._profile}</perfil>
+                        <CNPJ>${cnpj}</CNPJ>
+                        <chave>${key}</chave>
+                        <perfil>${profile}</perfil>
                         <IDCidadao>${IDCidadao}</IDCidadao>
-                        <CPF>${document}</CPF>
-                        <IDPesquisador>${this._researcher}</IDPesquisador>
+                        <CPF>${escapeXml(String(document))}</CPF>
+                        <IDPesquisador>${researcher}</IDPesquisador>
                         </consultarCPF>
                     </soap12:Body>
                 </soap12:Envelope>`;

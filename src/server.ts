@@ -70,7 +70,7 @@ async function buildServer() {
   });
 
   await app.register(cors, {
-    origin: [env.CORS_ORIGIN],
+    origin: env.CORS_ORIGIN,
     credentials: true,
     // @fastify/cors v11 defaulta só GET,HEAD,POST — PATCH é usado em chamados/seções
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

@@ -24,18 +24,30 @@ export function ConsultasPage() {
   async function consultar() {
     setResultado(null)
     const body = {
-      document_user: documentUser.trim(),
-      document: document.trim() || undefined,
-      name: name.trim() || undefined,
+      ...(documentUser.trim() ? { document_user: documentUser.trim() } : {}),
+      ...(document.trim() ? { document: document.trim() } : {}),
+      ...(name.trim() ? { name: name.trim() } : {}),
     }
     if (fonte === 'detran') {
       const r = await detran.mutateAsync(body)
       setResultado(r.dados)
     } else {
       const r = await sipol.mutateAsync(body)
-      setResultado(r.person)
+      // success = SIPOL online; person null = nada constatado
+      setResultado({
+        online: r.success,
+        person: r.person ?? null,
+        ...(r.person == null
+          ? { message: 'SIPOL online — nada constatado.' }
+          : {}),
+      })
     }
   }
+
+  const podeConsultar =
+    fonte === 'sipol'
+      ? Boolean(document.trim() || name.trim())
+      : Boolean(documentUser.trim())
 
   return (
     <div className="mx-auto max-w-shell space-y-6">
@@ -50,7 +62,9 @@ export function ConsultasPage() {
         <CardHeader>
           <CardTitle>Buscar pessoa</CardTitle>
           <CardDescription>
-            Informe o CPF do operador e os dados da consulta
+            {fonte === 'sipol'
+              ? 'Na SIPOL o CPF do operador autenticado é usado automaticamente (opcional informar outro).'
+              : 'Informe o CPF do operador e os dados da consulta'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -74,7 +88,9 @@ export function ConsultasPage() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label>CPF do operador *</Label>
+              <Label>
+                CPF do operador{fonte === 'detran' ? ' *' : ' (opcional)'}
+              </Label>
               <Input
                 className="font-mono"
                 value={documentUser}
@@ -97,8 +113,8 @@ export function ConsultasPage() {
           </div>
 
           <Button
-            onClick={consultar}
-            disabled={!documentUser.trim() || pendente}
+            onClick={() => void consultar()}
+            disabled={!podeConsultar || pendente}
           >
             {pendente ? 'Consultando…' : 'Consultar'}
           </Button>

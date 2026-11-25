@@ -48,7 +48,16 @@ const envSchema = z.object({
 
   JWT_SECRET: z.string(),
 
-  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  /** Uma origem ou lista separada por vírgula (ex.: http://localhost:5173,http://localhost:5174). */
+  CORS_ORIGIN: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
 
   AD_TLS_REJECT_UNAUTHORIZED: z.string().default('true'),
   TSC_COMPILE_ON_ERROR: z.string().default('false'),
