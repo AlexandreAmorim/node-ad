@@ -61,6 +61,8 @@ declare module '@fastify/jwt' {
 async function buildServer() {
   const app = Fastify({
     logger: env.NODE_ENV === 'development',
+    // nginx na frente: respeita X-Forwarded-* para redirect e protocolo
+    trustProxy: true,
     bodyLimit: 21 * 1024 * 1024, // margem além dos 20 MB de imagem
     ajv: {
       customOptions: {

@@ -72,5 +72,9 @@ export async function registerSwagger(app: FastifyInstance) {
       deepLinking: true,
     },
     staticCSP: true,
+    // staticCSP inclui upgrade-insecure-requests. No nginx só em :80 o browser
+    // troca CSS/JS para HTTPS e a UI abre em branco (localhost é exceção).
+    transformStaticCSP: (header) =>
+      header.replace(/\s*upgrade-insecure-requests;?/gi, '').replace(/;\s*;/g, ';').trim(),
   });
 }

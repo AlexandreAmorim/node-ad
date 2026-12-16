@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { DetranService } from '../lib/detran';
+import { extrairDadosCivil } from '../lib/detran-civil';
 import { z } from 'zod'
-import { XMLParser } from 'fast-xml-parser';
 import { bearerSecurity } from '../openapi/components';
 import { zodToSchema } from '../openapi/zod-to-schema';
 
@@ -66,14 +66,21 @@ export async function detranRoutes(app: FastifyInstance) {
         birthday,
       });
 
-        const parser = new XMLParser();
-        const dataaa = await parser.parse(detran.data, {});
+        const xml =
+          typeof detran?.data === 'string'
+            ? detran.data
+            : typeof detran === 'string'
+              ? detran
+              : null;
 
-        const dados = dataaa['soap:Envelope']
-        ['soap:Body']
-        .BuscarProcessadosResponse
-        .BuscarProcessadosResult
-        .dadosCivil;
+        if (!xml) {
+          return reply.status(404).send({
+            success: false,
+            message: 'Não foi possível encontrar pessoa com os dados informados.',
+          });
+        }
+
+        const dados = extrairDadosCivil(xml);
 
         return reply.status(200).send({
           success: true,
